@@ -387,13 +387,25 @@ async function main() {
     }
   }
 
-  // 3. Create Past 14 Days Attendance History for Employees
+  // 3. Create Rich 60-Day Attendance History for All Employees
   const today = new Date();
   const todayStr = getTodayDateString(today);
   const attendancesToCreate: any[] = [];
 
-  for (const emp of createdEmployees) {
-    for (let i = 14; i >= 0; i--) {
+  // Per-employee attendance patterns for realism
+  const employeePatterns: Record<string, { absentRate: number; halfDayRate: number; leaveRate: number; overtimeBias: number }> = {
+    0: { absentRate: 0.03, halfDayRate: 0.04, leaveRate: 0.03, overtimeBias: 1.2 }, // John - diligent
+    1: { absentRate: 0.05, halfDayRate: 0.05, leaveRate: 0.08, overtimeBias: 0.8 }, // Jane  - on leave sometimes
+    2: { absentRate: 0.02, halfDayRate: 0.02, leaveRate: 0.02, overtimeBias: 1.5 }, // Michael - heavy overtime
+    3: { absentRate: 0.07, halfDayRate: 0.06, leaveRate: 0.05, overtimeBias: 0.7 }, // Priya - more absent days
+    4: { absentRate: 0.04, halfDayRate: 0.04, leaveRate: 0.03, overtimeBias: 1.0 }, // Alex - average
+  };
+
+  for (let empIdx = 0; empIdx < createdEmployees.length; empIdx++) {
+    const emp = createdEmployees[empIdx];
+    const pattern = employeePatterns[empIdx] || employeePatterns[4];
+
+    for (let i = 60; i >= 0; i--) {
       const d = new Date(today);
       d.setDate(d.getDate() - i);
       const dateStr = getTodayDateString(d);
@@ -402,10 +414,10 @@ async function main() {
       if (dayOfWeek === 0 || dayOfWeek === 6) continue; // Skip weekends
 
       if (i === 0) {
-        // Today's attendance
+        // Today's attendance based on employee status
         if (emp.currentStatus === 'PRESENT') {
           const inTime = new Date(d);
-          inTime.setHours(9, 15, 0, 0);
+          inTime.setHours(9, 5 + Math.floor(Math.random() * 25), 0, 0);
           attendancesToCreate.push({
             employeeId: emp.id,
             date: dateStr,
@@ -419,25 +431,89 @@ async function main() {
             status: 'LEAVE',
             notes: 'Approved Medical Leave',
           });
+        } else if (emp.currentStatus === 'ABSENT') {
+          attendancesToCreate.push({
+            employeeId: emp.id,
+            date: dateStr,
+            status: 'ABSENT',
+            notes: 'Not marked present',
+          });
         }
-      } else {
-        // Past days attendance
-        const inTime = new Date(d);
-        inTime.setHours(9, Math.floor(Math.random() * 20), 0, 0);
-        const outTime = new Date(d);
-        outTime.setHours(18, Math.floor(Math.random() * 30), 0, 0);
+        continue;
+      }
 
-        const workHours = 8.5 + (Math.random() * 0.8 - 0.4);
-        const extraHours = Math.max(0, workHours - 8.0);
+      // Determine day status probabilistically
+      const roll = Math.random();
+      let dayStatus: string;
+
+      if (roll < pattern.leaveRate) {
+        dayStatus = 'LEAVE';
+      } else if (roll < pattern.leaveRate + pattern.absentRate) {
+        dayStatus = 'ABSENT';
+      } else if (roll < pattern.leaveRate + pattern.absentRate + pattern.halfDayRate) {
+        dayStatus = 'HALF_DAY';
+      } else {
+        dayStatus = 'PRESENT';
+      }
+
+      if (dayStatus === 'ABSENT') {
+        attendancesToCreate.push({
+          employeeId: emp.id,
+          date: dateStr,
+          status: 'ABSENT',
+          workHours: 0,
+          extraHours: 0,
+        });
+      } else if (dayStatus === 'LEAVE') {
+        attendancesToCreate.push({
+          employeeId: emp.id,
+          date: dateStr,
+          status: 'LEAVE',
+          notes: 'Approved leave',
+          workHours: 0,
+          extraHours: 0,
+        });
+      } else if (dayStatus === 'HALF_DAY') {
+        const inTime = new Date(d);
+        inTime.setHours(9, 10 + Math.floor(Math.random() * 20), 0, 0);
+        const outTime = new Date(d);
+        outTime.setHours(13, 30 + Math.floor(Math.random() * 20), 0, 0);
+        const wh = 4.0 + Math.random() * 0.5;
+        attendancesToCreate.push({
+          employeeId: emp.id,
+          date: dateStr,
+          checkInTime: inTime,
+          checkOutTime: outTime,
+          workHours: parseFloat(wh.toFixed(2)),
+          workDurationFormatted: '04:30',
+          extraHours: 0,
+          status: 'HALF_DAY',
+        });
+      } else {
+        // PRESENT - realistic check-in between 8:45 AM and 9:30 AM
+        const inMinOffset = Math.floor(Math.random() * 45); // 0–44 min past 9
+        const earlyOrLate = Math.random() < 0.2 ? -15 : 0; // 20% chance early
+        const inTime = new Date(d);
+        inTime.setHours(9, inMinOffset + earlyOrLate, 0, 0);
+
+        // Overtime bias affects check-out time
+        const baseHours = 8.0 + (Math.random() * 1.5 * pattern.overtimeBias);
+        const workHours = parseFloat(Math.min(baseHours, 11.0).toFixed(2));
+        const outTime = new Date(inTime.getTime() + workHours * 3600 * 1000);
+        const extraHours = parseFloat(Math.max(0, workHours - 8.0).toFixed(2));
+
+        const totalMins = Math.round(workHours * 60);
+        const wdHH = String(Math.floor(totalMins / 60)).padStart(2, '0');
+        const wdMM = String(totalMins % 60).padStart(2, '0');
 
         attendancesToCreate.push({
           employeeId: emp.id,
           date: dateStr,
           checkInTime: inTime,
           checkOutTime: outTime,
-          workHours: parseFloat(workHours.toFixed(2)),
-          workDurationFormatted: '08:45',
-          extraHours: parseFloat(extraHours.toFixed(2)),
+          workHours,
+          workDurationFormatted: `${wdHH}:${wdMM}`,
+          extraHours,
           status: 'PRESENT',
         });
       }
@@ -449,6 +525,8 @@ async function main() {
       data: attendancesToCreate,
     });
   }
+
+  console.log(`✅ Created ${attendancesToCreate.length} attendance records (60-day history).`);
 
   // 4. Create Sample Leave Requests
   if (createdEmployees.length >= 3) {
