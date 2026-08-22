@@ -1,0 +1,422 @@
+openapi: 3.0.3
+info:
+  title: Dayflow HRMS Backend API
+  description: >
+    Complete production backend REST API for **Dayflow - Human Resource Management System (HRMS)**.
+    Supports JWT Authentication, Role-based Access Control (Admin vs Employee), system-generated Employee IDs and temporary credentials, Check-in/Check-out with overtime calculation, Time-Off approval workflows with automatic attendance synchronization, and dynamic salary component configuration.
+  version: 1.0.0
+servers:
+  - url: http://localhost:5000/api
+    description: Local Development Server
+
+paths:
+  /auth/login:
+    post:
+      summary: User Login (Admin & Employee)
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [loginId, password]
+              properties:
+                loginId:
+                  type: string
+                  example: admin@dayflow.com
+                  description: Email or Employee ID (e.g. OIJO20230001)
+                password:
+                  type: string
+                  example: Admin@123456
+      responses:
+        200:
+          description: Login successful with JWT token and profile info
+        401:
+          description: Invalid credentials
+
+  /auth/me:
+    get:
+      summary: Get Authenticated User & Profile
+      tags: [Authentication]
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Current user profile and today's attendance
+
+  /auth/change-password:
+    post:
+      summary: Change System-Generated Initial Password
+      tags: [Authentication]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword, confirmPassword]
+              properties:
+                currentPassword:
+                  type: string
+                newPassword:
+                  type: string
+                confirmPassword:
+                  type: string
+      responses:
+        200:
+          description: Password changed successfully
+
+  /employees:
+    get:
+      summary: Get All Employees (Admin only)
+      tags: [Employees]
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+          description: Search by name, ID, or email
+        - in: query
+          name: department
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string }
+      responses:
+        200:
+          description: List of employees
+    post:
+      summary: Create New Employee (Admin only - Auto-generates ID & temporary password)
+      tags: [Employees]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [firstName, lastName, email, department, designation]
+              properties:
+                firstName:
+                  type: string
+                  example: John
+                lastName:
+                  type: string
+                  example: Doe
+                email:
+                  type: string
+                  example: john.doe@dayflow.com
+                phone:
+                  type: string
+                  example: "+91 9876543210"
+                company:
+                  type: string
+                  example: Odoo India
+                companyCode:
+                  type: string
+                  example: OI
+                department:
+                  type: string
+                  example: Engineering
+                designation:
+                  type: string
+                  example: Fullstack Engineer
+                baseWage:
+                  type: number
+                  example: 60000
+      responses:
+        201:
+          description: Employee created with system-generated ID and credentials
+
+  /employees/{id}:
+    get:
+      summary: Get Employee Details by ID
+      tags: [Employees]
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        200:
+          description: Employee details
+    put:
+      summary: Update Employee (Admin full edit, Employee restricted edit)
+      tags: [Employees]
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        200:
+          description: Profile updated successfully
+
+  /attendance/check-in:
+    post:
+      summary: Employee Daily Check-In
+      tags: [Attendance]
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Checked in successfully
+
+  /attendance/check-out:
+    post:
+      summary: Employee Daily Check-Out (Computes duration & overtime)
+      tags: [Attendance]
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Checked out successfully
+
+  /attendance/today:
+    get:
+      summary: Get Today's Real-Time Attendance Status
+      tags: [Attendance]
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Real-time attendance state
+
+  /attendance/my-history:
+    get:
+      summary: Get Employee's Attendance History & Monthly Stats
+      tags: [Attendance]
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: month
+          schema: { type: integer }
+        - in: query
+          name: year
+          schema: { type: integer }
+      responses:
+        200:
+          description: Attendance log & summary
+
+  /attendance/all:
+    get:
+      summary: Get All Employees' Attendance (Admin only)
+      tags: [Attendance]
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: All attendance records
+
+  /leaves:
+    post:
+      summary: Apply for Leave / Time-Off (Employee)
+      tags: [Time-Off / Leaves]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [leaveType, startDate, endDate, reason]
+              properties:
+                leaveType:
+                  type: string
+                  enum: [PAID_TIME_OFF, SICK_LEAVE, UNPAID_LEAVE]
+                startDate:
+                  type: string
+                  format: date
+                endDate:
+                  type: string
+                  format: date
+                reason:
+                  type: string
+                attachment:
+                  type: string
+                  format: binary
+      responses:
+        201:
+          description: Leave request submitted
+
+  /leaves/my-requests:
+    get:
+      summary: Get Employee's Leave Requests
+      tags: [Time-Off / Leaves]
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: List of leave requests
+
+  /leaves/balance:
+    get:
+      summary: Get Employee's Leave Balance & Allowances
+      tags: [Time-Off / Leaves]
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Leave balance overview
+
+  /leaves/all:
+    get:
+      summary: Get All Leave Requests (Admin only)
+      tags: [Time-Off / Leaves]
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: List of all leave requests
+
+  /leaves/{id}/approve:
+    post:
+      summary: Approve Leave Request (Admin only - updates attendance records)
+      tags: [Time-Off / Leaves]
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                adminComments:
+                  type: string
+      responses:
+        200:
+          description: Leave approved
+
+  /leaves/{id}/reject:
+    post:
+      summary: Reject Leave Request (Admin only)
+      tags: [Time-Off / Leaves]
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        200:
+          description: Leave rejected
+
+  /payroll/my-salary:
+    get:
+      summary: View Own Salary Structure (Employee - Read Only)
+      tags: [Payroll / Salary]
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Salary components & breakdown
+
+  /payroll/all:
+    get:
+      summary: Get All Employees' Payroll (Admin only)
+      tags: [Payroll / Salary]
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Complete payroll overview
+
+  /payroll/employee/{id}:
+    get:
+      summary: Get Specific Employee Salary Configuration (Admin only)
+      tags: [Payroll / Salary]
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        200:
+          description: Employee salary configuration
+    put:
+      summary: Configure/Update Salary Components (Admin only)
+      tags: [Payroll / Salary]
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [baseWage]
+              properties:
+                baseWage:
+                  type: number
+                components:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      name: { type: string }
+                      type: { type: string, enum: [EARNING, DEDUCTION] }
+                      calculationType: { type: string, enum: [PERCENTAGE, FIXED_AMOUNT] }
+                      calculationBasis: { type: string }
+                      value: { type: number }
+      responses:
+        200:
+          description: Salary structure updated
+
+  /dashboard/admin:
+    get:
+      summary: Admin Dashboard Overview Metrics
+      tags: [Dashboard]
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Admin KPIs and summary
+
+  /dashboard/employee:
+    get:
+      summary: Employee Dashboard Summary
+      tags: [Dashboard]
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Employee real-time greeting, attendance, and leave balance
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
