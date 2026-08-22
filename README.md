@@ -13,9 +13,11 @@ This project is being developed as part of the **Odoo × NMIT Hackathon**.
 
 | Name                 | Email                                                                       |
 | -------------------- | --------------------------------------------------------------------------- |
-| **Kishan Vadsola**   | [vadsolakishan1310@gmail.com](mailto:vadsolakishan1310@gmail.com)           |
-| **Darshan Thummar**  | [darshantce.059@gmail.com](mailto:darshantce.059@gmail.com)                 |
 | **Shreeja Upadhyay** | [shreejaupadhyaycspitce@gmail.com](mailto:shreejaupadhyaycspitce@gmail.com) |
+| **Darshan Thummar**  | [darshantce.059@gmail.com](mailto:darshantce.059@gmail.com)                 |
+ |**Kishan Vadsola**   | [vadsolakishan1310@gmail.com](mailto:vadsolakishan1310@gmail.com)           |
+
+
 
 ---
 
