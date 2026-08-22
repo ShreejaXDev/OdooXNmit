@@ -8,7 +8,7 @@ import { getTodayDateString } from '../src/utils/dateHelpers';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Starting Dayflow HRMS Database Seed...');
+  console.log('🌱 Starting Dayflow HRMS Database Seed (Indian Enterprise Edition)...');
 
   // Clear existing data in correct order
   await prisma.activityLog.deleteMany({});
@@ -38,31 +38,38 @@ async function main() {
           fullName: 'Sarah Jenkins',
           email: 'admin@dayflow.com',
           phone: '+91 9876543200',
-          company: 'Odoo India',
+          personalEmail: 'sarah.j.personal@gmail.com',
+          company: 'Odoo India Pvt Ltd',
           companyCode: 'OI',
           department: 'Human Resources',
-          designation: 'HR Director',
+          designation: 'HR Director & VP People',
+          managerName: 'Managing Director',
+          location: 'Bangalore, India',
           joiningDate: new Date('2022-01-15'),
           employmentType: 'Full-time',
           dateOfBirth: new Date('1990-05-20'),
           gender: 'Female',
           maritalStatus: 'Married',
+          nationality: 'Indian',
           bloodGroup: 'O+',
           avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
-          bio: 'Head of Human Resources with 10+ years of organizational development and talent acquisition experience.',
-          addressStreet: '42 Silicon Avenue',
-          addressCity: 'Gandhinagar',
-          addressState: 'Gujarat',
-          addressZip: '382010',
+          bio: 'Head of Human Resources with 10+ years of organizational development, talent acquisition, and compliance leadership.',
+          whatILoveAboutJob: 'Empowering cross-functional tech teams, mentoring future leaders, and building an inclusive, transparent work culture.',
+          interestsAndHobbies: 'Classical Indian Music, Marathon Running, Reading Leadership & Tech Biographies.',
+          addressStreet: '42 Silicon Avenue, Koramangala',
+          addressCity: 'Bangalore',
+          addressState: 'Karnataka',
+          addressZip: '560034',
           emergencyContactName: 'Robert Jenkins',
           emergencyContactPhone: '+91 9876543201',
           emergencyRelation: 'Spouse',
           bankName: 'HDFC Bank',
           bankAccountNo: '50100234567890',
           bankIfsc: 'HDFC0001234',
-          bankBranch: 'Infocity Branch',
+          bankBranch: 'Koramangala Branch',
           panNumber: 'ABCDE1234F',
-          skills: JSON.stringify(['HR Strategy', 'Talent Management', 'Labor Laws', 'Payroll Administration']),
+          uanNumber: '101234567890',
+          skills: JSON.stringify(['HR Strategy', 'Talent Management', 'Labor Laws', 'Payroll Administration', 'Indian Compliance']),
           certifications: JSON.stringify([
             { title: 'SHRM-Senior Certified Professional', issuer: 'SHRM', year: '2021' },
           ]),
@@ -83,6 +90,8 @@ async function main() {
         monthlyGross: adminSalary.monthlyGross,
         monthlyNet: adminSalary.monthlyNet,
         annualCTC: adminSalary.annualCTC,
+        workingDaysPerWeek: 5,
+        breakTimeHours: 1.0,
         effectiveDate: new Date('2022-01-15'),
         components: {
           create: adminSalary.components.map((c) => ({
@@ -93,6 +102,7 @@ async function main() {
             value: c.value,
             monthlyAmount: c.monthlyAmount,
             annualAmount: c.annualAmount,
+            description: c.description,
             order: c.order,
           })),
         },
@@ -100,7 +110,7 @@ async function main() {
     });
   }
 
-  // 2. Create Realistic Employees
+  // 2. Create Realistic Indian Employees
   const employeeSeeds = [
     {
       email: 'john.doe@dayflow.com',
@@ -108,29 +118,36 @@ async function main() {
       firstName: 'John',
       lastName: 'Doe',
       phone: '+91 9876543210',
+      personalEmail: 'john.doe.dev@gmail.com',
       department: 'Engineering',
       designation: 'Senior Frontend Engineer',
+      managerName: 'Sarah Jenkins',
+      location: 'Bangalore, India',
       joiningDate: new Date('2023-03-01'),
       dateOfBirth: new Date('1994-08-12'),
       gender: 'Male',
       maritalStatus: 'Single',
+      nationality: 'Indian',
       bloodGroup: 'B+',
       avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      bio: 'Passionate UI/UX specialist focused on building responsive, highly engaging web applications with React & TypeScript.',
-      addressStreet: '104 Innovation Hub',
-      addressCity: 'Ahmedabad',
-      addressState: 'Gujarat',
-      addressZip: '380015',
+      bio: 'Senior Frontend Engineer passionate about React, TypeScript, and architecting lightning-fast enterprise user interfaces.',
+      whatILoveAboutJob: 'Solving challenging architectural problems, crafting pixel-perfect interactions, and seeing millions of users engage smoothly.',
+      interestsAndHobbies: 'Competitive Chess, Trekking in Western Ghats, Building open-source web tools.',
+      addressStreet: '104 Innovation Hub, HSR Layout Sector 2',
+      addressCity: 'Bangalore',
+      addressState: 'Karnataka',
+      addressZip: '560102',
       bankName: 'State Bank of India',
       bankAccountNo: '30987654321',
       bankIfsc: 'SBIN0004567',
       panNumber: 'BNZPD4567K',
-      skills: ['React', 'TypeScript', 'CSS/SCSS', 'Tailwind', 'Next.js', 'State Management'],
+      uanNumber: '100987654321',
+      skills: ['React 18', 'TypeScript', 'TailwindCSS', 'Next.js', 'Redux / Zustand', 'UI/UX Design'],
       certifications: [
         { title: 'Meta Certified Frontend Developer', issuer: 'Coursera', year: '2023' },
         { title: 'AWS Certified Cloud Practitioner', issuer: 'Amazon Web Services', year: '2024' },
       ],
-      baseWage: 75000,
+      baseWage: 50000, // Exactly ₹50,000 / Month matching Image 1
       currentStatus: 'PRESENT',
     },
     {
@@ -139,23 +156,30 @@ async function main() {
       firstName: 'Jane',
       lastName: 'Smith',
       phone: '+91 9876543220',
+      personalEmail: 'jane.smith.design@gmail.com',
       department: 'Design',
       designation: 'Lead UI/UX Designer',
+      managerName: 'Sarah Jenkins',
+      location: 'Mumbai, India',
       joiningDate: new Date('2023-06-10'),
       dateOfBirth: new Date('1995-11-25'),
       gender: 'Female',
       maritalStatus: 'Single',
+      nationality: 'Indian',
       bloodGroup: 'A+',
       avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80',
-      bio: 'Crafting user-centric design systems and frictionless SaaS user journeys.',
-      addressStreet: '55 Creative Boulevard',
-      addressCity: 'Ahmedabad',
-      addressState: 'Gujarat',
-      addressZip: '380054',
+      bio: 'Lead product designer shaping the design system, user research protocols, and aesthetic quality of Dayflow HRMS.',
+      whatILoveAboutJob: 'Translating complex workflows into intuitive, clean, and delightful UI patterns that make work life simpler.',
+      interestsAndHobbies: 'Typography, Watercolor Painting, Photography, Exploring coffee roasteries.',
+      addressStreet: '55 Creative Boulevard, Bandra West',
+      addressCity: 'Mumbai',
+      addressState: 'Maharashtra',
+      addressZip: '400050',
       bankName: 'ICICI Bank',
       bankAccountNo: '002305001234',
       bankIfsc: 'ICIC0000023',
       panNumber: 'CPXPS9876M',
+      uanNumber: '100876543210',
       skills: ['Figma', 'UI Design', 'UX Research', 'Design Systems', 'Micro-interactions'],
       certifications: [
         { title: 'Google UX Design Professional Certificate', issuer: 'Google', year: '2022' },
@@ -169,23 +193,30 @@ async function main() {
       firstName: 'Michael',
       lastName: 'Chen',
       phone: '+91 9876543230',
+      personalEmail: 'michael.chen.arch@gmail.com',
       department: 'Engineering',
       designation: 'Backend Architect',
+      managerName: 'Sarah Jenkins',
+      location: 'Hyderabad, India',
       joiningDate: new Date('2024-01-10'),
       dateOfBirth: new Date('1992-03-14'),
       gender: 'Male',
       maritalStatus: 'Married',
+      nationality: 'Indian',
       bloodGroup: 'AB+',
       avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-      bio: 'Specializing in distributed backend microservices, high-throughput APIs, and database performance tuning.',
-      addressStreet: '77 Cyber Park',
-      addressCity: 'Gandhinagar',
-      addressState: 'Gujarat',
-      addressZip: '382007',
+      bio: 'Systems architect specializing in high-concurrency Node.js microservices, PostgreSQL indexing, and cloud resilience.',
+      whatILoveAboutJob: 'Designing bulletproof APIs, high-availability architecture, and ensuring sub-50ms response times globally.',
+      interestsAndHobbies: 'Home Automation, Badminton, Specialty Coffee brewing.',
+      addressStreet: '77 Cyber City, HITEC City',
+      addressCity: 'Hyderabad',
+      addressState: 'Telangana',
+      addressZip: '500081',
       bankName: 'Axis Bank',
       bankAccountNo: '918020034567890',
       bankIfsc: 'UTIB0000123',
       panNumber: 'DEXPC3210L',
+      uanNumber: '100765432109',
       skills: ['Node.js', 'TypeScript', 'PostgreSQL', 'Redis', 'Docker', 'REST & GraphQL'],
       certifications: [
         { title: 'Certified Kubernetes Administrator (CKA)', issuer: 'CNCF', year: '2023' },
@@ -199,23 +230,30 @@ async function main() {
       firstName: 'Priya',
       lastName: 'Patel',
       phone: '+91 9876543240',
+      personalEmail: 'priya.patel.growth@gmail.com',
       department: 'Marketing',
       designation: 'Digital Marketing Strategist',
+      managerName: 'Sarah Jenkins',
+      location: 'Ahmedabad, India',
       joiningDate: new Date('2024-02-01'),
       dateOfBirth: new Date('1996-07-08'),
       gender: 'Female',
       maritalStatus: 'Single',
+      nationality: 'Indian',
       bloodGroup: 'O-',
       avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      bio: 'Data-driven growth marketer focusing on product-led SEO, B2B SaaS campaigns, and brand engagement.',
-      addressStreet: '12 Sunrise Arcade',
+      bio: 'Growth strategist specializing in B2B SaaS demand generation, brand positioning, and customer retention pipelines.',
+      whatILoveAboutJob: 'Analyzing campaign telemetry, telling compelling product stories, and driving measurable customer growth.',
+      interestsAndHobbies: 'Podcasting, Classical Dance (Kathak), Travel blogging.',
+      addressStreet: '12 Sunrise Arcade, SG Highway',
       addressCity: 'Ahmedabad',
       addressState: 'Gujarat',
-      addressZip: '380015',
+      addressZip: '380054',
       bankName: 'Kotak Mahindra Bank',
       bankAccountNo: '1234567890',
       bankIfsc: 'KKBK0000123',
       panNumber: 'EPKPP1122Q',
+      uanNumber: '100654321098',
       skills: ['Content Strategy', 'SEO/SEM', 'Google Analytics 4', 'HubSpot', 'Campaign ROI'],
       certifications: [
         { title: 'HubSpot Inbound Marketing', issuer: 'HubSpot', year: '2023' },
@@ -229,24 +267,31 @@ async function main() {
       firstName: 'Alex',
       lastName: 'Morgan',
       phone: '+91 9876543250',
+      personalEmail: 'alex.morgan.fin@gmail.com',
       department: 'Finance',
       designation: 'Senior Financial Analyst',
+      managerName: 'Sarah Jenkins',
+      location: 'Pune, India',
       joiningDate: new Date('2024-04-15'),
       dateOfBirth: new Date('1993-09-30'),
-      gender: 'Non-binary',
+      gender: 'Male',
       maritalStatus: 'Single',
+      nationality: 'Indian',
       bloodGroup: 'B-',
       avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
-      bio: 'Budget forecasting, cash-flow modeling, and statutory compliance management.',
-      addressStreet: '88 Commerce Hub',
-      addressCity: 'Gandhinagar',
-      addressState: 'Gujarat',
-      addressZip: '382010',
+      bio: 'Financial analyst overseeing corporate ledger, Indian tax compliance, and payroll auditing.',
+      whatILoveAboutJob: 'Ensuring financial clarity, streamlining payroll disbursements, and finding tax optimization strategies.',
+      interestsAndHobbies: 'Equity Investing, Cycling, Playing Acoustic Guitar.',
+      addressStreet: '88 Commerce Hub, Viman Nagar',
+      addressCity: 'Pune',
+      addressState: 'Maharashtra',
+      addressZip: '411014',
       bankName: 'HDFC Bank',
       bankAccountNo: '50100987654321',
       bankIfsc: 'HDFC0001234',
       panNumber: 'FAPAM3344R',
-      skills: ['Financial Modeling', 'Statutory Compliance', 'Excel/VBA', 'Tableau', 'Tax Planning'],
+      uanNumber: '100543210987',
+      skills: ['Financial Modeling', 'Indian Statutory Compliance', 'Excel/VBA', 'Tableau', 'Tax Planning'],
       certifications: [
         { title: 'Chartered Financial Analyst (CFA Level II)', issuer: 'CFA Institute', year: '2023' },
       ],
@@ -272,18 +317,24 @@ async function main() {
             fullName: `${empSeed.firstName} ${empSeed.lastName}`,
             email: empSeed.email,
             phone: empSeed.phone,
-            company: 'Odoo India',
+            personalEmail: empSeed.personalEmail,
+            company: 'Odoo India Pvt Ltd',
             companyCode: 'OI',
             department: empSeed.department,
             designation: empSeed.designation,
+            managerName: empSeed.managerName,
+            location: empSeed.location,
             joiningDate: empSeed.joiningDate,
             employmentType: 'Full-time',
             dateOfBirth: empSeed.dateOfBirth,
             gender: empSeed.gender,
             maritalStatus: empSeed.maritalStatus,
+            nationality: empSeed.nationality,
             bloodGroup: empSeed.bloodGroup,
             avatarUrl: empSeed.avatarUrl,
             bio: empSeed.bio,
+            whatILoveAboutJob: empSeed.whatILoveAboutJob,
+            interestsAndHobbies: empSeed.interestsAndHobbies,
             addressStreet: empSeed.addressStreet,
             addressCity: empSeed.addressCity,
             addressState: empSeed.addressState,
@@ -293,6 +344,7 @@ async function main() {
             bankAccountNo: empSeed.bankAccountNo,
             bankIfsc: empSeed.bankIfsc,
             panNumber: empSeed.panNumber,
+            uanNumber: empSeed.uanNumber,
             skills: JSON.stringify(empSeed.skills),
             certifications: JSON.stringify(empSeed.certifications),
             currentStatus: empSeed.currentStatus,
@@ -314,6 +366,8 @@ async function main() {
           monthlyGross: salary.monthlyGross,
           monthlyNet: salary.monthlyNet,
           annualCTC: salary.annualCTC,
+          workingDaysPerWeek: 5,
+          breakTimeHours: 1.0,
           effectiveDate: empSeed.joiningDate,
           components: {
             create: salary.components.map((c) => ({
@@ -324,6 +378,7 @@ async function main() {
               value: c.value,
               monthlyAmount: c.monthlyAmount,
               annualAmount: c.annualAmount,
+              description: c.description,
               order: c.order,
             })),
           },
@@ -332,7 +387,7 @@ async function main() {
     }
   }
 
-  // 3. Create Past 14 Days Attendance History for Employees (Batched for speed)
+  // 3. Create Past 14 Days Attendance History for Employees
   const today = new Date();
   const todayStr = getTodayDateString(today);
   const attendancesToCreate: any[] = [];
@@ -410,7 +465,7 @@ async function main() {
         startDate: nextWeekStart,
         endDate: nextWeekEnd,
         numberOfDays: 3,
-        reason: 'Family wedding ceremony and vacation in hometown.',
+        reason: 'Family wedding ceremony and annual leave in hometown.',
         status: 'PENDING',
       },
     });
@@ -429,39 +484,18 @@ async function main() {
         status: 'APPROVED',
         adminComments: 'Approved. Get well soon!',
         reviewedAt: new Date(),
-        reviewedBy: 'admin@dayflow.com',
-      },
-    });
-
-    // Priya Patel: Rejected Leave Request
-    const pastStart = new Date(today);
-    pastStart.setDate(pastStart.getDate() - 10);
-    const pastEnd = new Date(today);
-    pastEnd.setDate(pastEnd.getDate() - 8);
-
-    await prisma.leaveRequest.create({
-      data: {
-        employeeId: createdEmployees[3].id,
-        leaveType: 'UNPAID_LEAVE',
-        startDate: pastStart,
-        endDate: pastEnd,
-        numberOfDays: 3,
-        reason: 'Personal work without advance planning.',
-        status: 'REJECTED',
-        adminComments: 'Cannot approve during key product launch sprint. Please reschedule.',
-        reviewedAt: new Date(),
-        reviewedBy: 'admin@dayflow.com',
+        reviewedBy: 'Sarah Jenkins',
       },
     });
   }
 
-  console.log('✅ Seed completed successfully!');
+  console.log('✅ Seed completed successfully with Indian Enterprise data!');
   console.log('\n--- Dayflow HRMS Test Credentials ---');
   console.log('👑 Admin:');
   console.log('   Email:    admin@dayflow.com');
   console.log('   Password: Admin@123456');
   console.log('\n👤 Employees (Password for all: Password@123):');
-  console.log('   1. John Doe       (OIJO20230001 / john.doe@dayflow.com) - Senior Frontend Eng');
+  console.log('   1. John Doe       (OIJO20230001 / john.doe@dayflow.com) - Senior Frontend Eng (Wage: ₹50,000/mo)');
   console.log('   2. Jane Smith      (OIJA20230002 / jane.smith@dayflow.com) - Lead UI/UX (On Leave)');
   console.log('   3. Michael Chen    (OIMI20240001 / michael.chen@dayflow.com) - Backend Architect');
   console.log('   4. Priya Patel     (OIPR20240002 / priya.patel@dayflow.com) - Marketing');

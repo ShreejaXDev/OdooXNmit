@@ -72,22 +72,28 @@ model Employee {
   fullName             String
   email                String    @unique
   phone                String?
+  personalEmail        String?
   
   // Employment Information
   company              String    @default("Odoo India")
   companyCode          String    @default("OI")
   department           String    @default("Engineering")
   designation          String    @default("Software Engineer")
+  managerName          String?   @default("Sarah Jenkins")
+  location             String?   @default("Bangalore, India")
   joiningDate          DateTime  @default(now())
-  employmentType       String    @default("Full-time") // Full-time, Part-time, Contract, Intern
+  employmentType       String    @default("Full-time")
   
-  // Personal & Private Information
+  // Personal & Private Information (Indian Specific)
   dateOfBirth          DateTime?
   gender               String?
-  maritalStatus        String?
+  maritalStatus        String?   @default("Single")
+  nationality          String?   @default("Indian")
   bloodGroup           String?
   avatarUrl            String?
   bio                  String?
+  whatILoveAboutJob    String?
+  interestsAndHobbies  String?
   
   // Address Information
   addressStreet        String?
@@ -101,12 +107,13 @@ model Employee {
   emergencyContactPhone String?
   emergencyRelation     String?
   
-  // Bank & Financial Details (Admin editable, private)
-  bankName             String?
+  // Bank & Statutory Details (Indian Specific: PAN, UAN, Bank Details)
+  bankName             String?   @default("HDFC Bank")
   bankAccountNo        String?
-  bankIfsc             String?
-  bankBranch           String?
+  bankIfsc             String?   @default("HDFC0001234")
+  bankBranch           String?   @default("Koramangala, Bangalore")
   panNumber            String?
+  uanNumber            String?
   
   // Dynamic fields
   skills               String?   @default("[]") // JSON string array
@@ -167,21 +174,23 @@ model LeaveRequest {
 }
 
 model SalaryStructure {
-  id              String            @id @default(cuid())
-  employeeId      String            @unique
-  employee        Employee          @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  id                  String            @id @default(cuid())
+  employeeId          String            @unique
+  employee            Employee          @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   
-  baseWage        Float             // Monthly Gross Base Wage
-  monthlyGross    Float             // Total Calculated Gross Earnings
-  monthlyNet      Float             // Net in-hand (Gross - Deductions)
-  annualCTC       Float             // Cost to Company (MonthlyGross * 12 + Benefits)
-  currency        String            @default("INR")
-  effectiveDate   DateTime          @default(now())
+  baseWage            Float             // Monthly Gross Base Wage (e.g. 50000)
+  monthlyGross        Float             // Total Calculated Gross Earnings
+  monthlyNet          Float             // Net in-hand (Gross - Deductions)
+  annualCTC           Float             // Cost to Company (MonthlyGross * 12 + Benefits)
+  currency            String            @default("INR")
+  workingDaysPerWeek  Int               @default(5)
+  breakTimeHours      Float             @default(1.0)
+  effectiveDate       DateTime          @default(now())
   
-  components      SalaryComponent[]
+  components          SalaryComponent[]
   
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
 }
 
 model SalaryComponent {
@@ -189,13 +198,14 @@ model SalaryComponent {
   salaryStructureId String
   salaryStructure   SalaryStructure @relation(fields: [salaryStructureId], references: [id], onDelete: Cascade)
   
-  name              String          // e.g. "Basic Salary", "HRA", "PF"
+  name              String          // e.g. "Basic Salary", "HRA", "Standard Allowance", "Performance Bonus", "Leave Travel Allowance", "Fixed Allowance", "Provident Fund", "Professional Tax"
   type              String          // "EARNING" | "DEDUCTION"
   calculationType   String          // "PERCENTAGE" | "FIXED_AMOUNT"
   calculationBasis  String          // "Wage" | "Basic Salary" | "Fixed"
-  value             Float           // percentage (e.g. 50) or fixed amount (e.g. 2000)
+  value             Float           // percentage (e.g. 50) or fixed amount (e.g. 4167)
   monthlyAmount     Float           // Calculated monthly figure
   annualAmount      Float           // Calculated annual figure
+  description       String?
   order             Int             @default(0)
   
   createdAt         DateTime        @default(now())

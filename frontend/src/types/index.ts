@@ -26,14 +26,23 @@ export interface Employee {
   fullName: string;
   email: string;
   phone?: string;
+  personalEmail?: string;
   company?: string;
   department: string;
   designation: string;
+  managerName?: string;
+  location?: string;
   joiningDate: string;
   baseWage: number;
   currentStatus: AttendanceStatus;
   avatarUrl?: string;
   bio?: string;
+  whatILoveAboutJob?: string;
+  interestsAndHobbies?: string;
+  dateOfBirth?: string;
+  gender?: string;
+  maritalStatus?: string;
+  nationality?: string;
   addressStreet?: string;
   addressCity?: string;
   addressState?: string;
@@ -44,10 +53,11 @@ export interface Employee {
   emergencyContactPhone?: string;
   bankName?: string;
   accountNumber?: string;
+  bankAccountNo?: string;
   ifscCode?: string;
+  bankIfsc?: string;
   panNumber?: string;
-  dateOfBirth?: string;
-  gender?: string;
+  uanNumber?: string;
   todayAttendance?: {
     checkInTime?: string;
     checkOutTime?: string;
@@ -143,6 +153,10 @@ export interface SalaryComponent {
   calculationType: CalculationType;
   calculationBasis: string;
   value: number;
+  monthlyAmount?: number;
+  annualAmount?: number;
+  percentageDisplay?: string;
+  description?: string;
   calculatedAmount?: number;
 }
 
@@ -152,10 +166,15 @@ export interface SalaryStructure {
   department?: string;
   designation?: string;
   baseWage: number;
-  ctc: number;
-  grossWage: number;
-  netTakeHome: number;
-  totalDeductions: number;
+  monthlyGross?: number;
+  grossWage?: number;
+  monthlyNet?: number;
+  netTakeHome?: number;
+  totalDeductions?: number;
+  annualCTC?: number;
+  ctc?: number;
+  workingDaysPerWeek?: number;
+  breakTimeHours?: number;
   components: SalaryComponent[];
 }
 
